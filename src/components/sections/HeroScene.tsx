@@ -1,128 +1,137 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowDown, Github, Linkedin, Mail, Terminal, Sparkles, ExternalLink, Award, Code2 } from "lucide-react";
-import dynamic from "next/dynamic";
+import { ArrowDown, Terminal, ArrowUpRight } from "lucide-react";
 import { soundFX } from "@/lib/sound";
 import { PERSONAL_INFO } from "@/lib/data";
-
-const WebGLBackground = dynamic(() => import("@/components/ui/WebGLBackground"), {
-  ssr: false,
-  loading: () => <div className="absolute inset-0 bg-[#050507]" />,
-});
 
 interface HeroSceneProps {
   onOpenTerminal: () => void;
 }
 
-  export default function HeroScene({ onOpenTerminal }: HeroSceneProps) {
-    return (
-        <section className="relative w-full pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden flex flex-col justify-center">
-          {/* Interactive 3D WebGL Galaxy */}
-          <WebGLBackground />
+export default function HeroScene({ onOpenTerminal }: HeroSceneProps) {
+  return (
+    <section className="w-full pt-12 sm:pt-16 lg:pt-20 pb-16 lg:pb-24 bg-background text-foreground">
+      <div className="editorial-container">
+        {/* Top Editorial Masthead Annotation */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pb-6 border-b border-border text-xs font-mono text-foreground-secondary">
+          <div className="md:col-span-6 flex items-center gap-3">
+            <span className="text-foreground font-medium">00</span>
+            <span>{PERSONAL_INFO.title}</span>
+          </div>
+          <div className="md:col-span-6 md:text-right flex flex-wrap md:justify-end gap-x-6 gap-y-1">
+            <span>{PERSONAL_INFO.institution}</span>
+            <span className="text-foreground-muted">{PERSONAL_INFO.clubRole}</span>
+          </div>
+        </div>
 
-          {/* Subtle grid pattern overlay */}
-          <div className="absolute inset-0 grid-pattern pointer-events-none opacity-40 z-0" />
+        {/* Oversized Typographic Composition */}
+        <div className="py-10 sm:py-14 lg:py-20">
+          <h1 className="font-display font-semibold tracking-[-0.045em] leading-[0.88] text-[clamp(3.75rem,12vw,9.5rem)] text-foreground select-none">
+            <span className="sr-only">Vikas Sharma — Software Developer — </span>
+            <span className="block">Vikas</span>
+            <span className="block sm:pl-[12%]">Sharma</span>
+          </h1>
+        </div>
 
-          {/* Main Hero Container */}
-            <div className="relative z-10 max-w-6xl mx-auto w-full">
-              {/* Status Chip */}
-                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-[#5eead4]/30 backdrop-blur-md mb-6">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#5eead4] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#5eead4]"></span>
-                  </span>
-                  <span className="text-xs font-mono text-gray-300 tracking-wider">
-                    {PERSONAL_INFO.currentRole} • <span className="text-[#5eead4] font-semibold">{PERSONAL_INFO.institution}</span>
-                  </span>
-            </div>
-
-            {/* Oversized Expressive Headline */}
-            <div className="mb-6">
-              <span className="block text-gray-400 font-mono text-sm sm:text-base tracking-[0.25em] uppercase mb-2">
-                {"// Developer • Builder • Open Source Enthusiast"}
+        {/* Asymmetric Editorial Statement & Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-8 border-t border-border items-start">
+          {/* Left Annotation Column */}
+          <div className="lg:col-span-4 space-y-4 font-mono text-xs">
+            <div>
+              <span className="block uppercase tracking-[0.14em] text-foreground-muted mb-1">
+                Status
               </span>
-              <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tight leading-[0.95] text-white">
-                <span className="sr-only">Vikas Sharma — Software Developer — </span>
-                Hey, I&apos;m <span className="text-accent-gradient">Vikas</span>.
-              </h1>
+              <span className="text-foreground">{PERSONAL_INFO.currentRole}</span>
             </div>
+            <div>
+              <span className="block uppercase tracking-[0.14em] text-foreground-muted mb-1">
+                Availability
+              </span>
+              <span className="text-foreground-secondary leading-relaxed block max-w-xs">
+                {PERSONAL_INFO.availability}
+              </span>
+            </div>
+          </div>
 
-            {/* Subtitle / Engineering Statement */}
-            <p className="text-lg sm:text-2xl text-gray-300 max-w-3xl font-light leading-relaxed mb-8">
-              I build <span className="text-white font-medium underline decoration-[#5eead4]/50 underline-offset-8">intelligent goal engines</span>, distributed full-stack systems, and open-source software. Vice President at <span className="text-[#5eead4] font-medium">DevForge</span>.
+          {/* Right Statement & Action Column */}
+          <div className="lg:col-span-8 space-y-8">
+            <p className="text-xl sm:text-2xl lg:text-[1.75rem] font-normal leading-[1.38] tracking-[-0.015em] text-foreground max-w-3xl">
+              I design and engineer intelligent real-world goal engines, distributed full-stack systems, and open-source software—currently serving as Vice President at DevForge.
             </p>
 
-              {/* Action Dock */}
-              <div className="flex flex-wrap items-center gap-3.5 mb-12">
-                {/* Primary CTA: Explore Selected Works */}
-                <a
-                  href="#projects"
-                  onClick={() => soundFX.playClick(800)}
-                  className="group px-7 py-3.5 rounded-full bg-[#5eead4] text-[#050507] font-semibold text-sm font-mono tracking-wide flex items-center gap-2 hover:bg-[#5eead4]/90 transition-all duration-200 shadow-[0_0_25px_rgba(94,234,212,0.3)] hover:scale-105 active:scale-95 cursor-pointer"
-                >
-                  <span>Explore Works</span>
-                  <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-                </a>
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <a
+                href="#projects"
+                onClick={() => soundFX.playClick(800)}
+                className="px-6 py-3 bg-foreground text-background font-mono text-xs uppercase tracking-[0.1em] inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity rounded-[2px]"
+              >
+                <span>Explore Works</span>
+                <ArrowDown className="w-3.5 h-3.5" />
+              </a>
 
-                  {/* Secondary CTA: Launch Terminal */}
-          <button
-                  type="button"
-                  onClick={() => {
-                    soundFX.playClick(650);
-                    onOpenTerminal();
-                  }}
-                  className="px-6 py-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-white font-mono text-sm border border-white/[0.12] hover:border-[#5eead4]/50 flex items-center gap-2.5 transition-all duration-200 active:scale-95 cursor-pointer"
-                >
-                <Terminal className="w-4 h-4 text-[#5eead4]" />
+              <button
+                type="button"
+                onClick={() => {
+                  soundFX.playClick(650);
+                  onOpenTerminal();
+                }}
+                className="px-6 py-3 border border-border bg-surface hover:border-foreground text-foreground font-mono text-xs uppercase tracking-[0.1em] inline-flex items-center gap-2.5 transition-colors rounded-[2px]"
+              >
+                <Terminal className="w-3.5 h-3.5" />
                 <span>Launch VikasOS</span>
-                <span className="text-[10px] text-gray-400 border border-white/10 px-1.5 py-0.5 rounded">
-                  &gt;_
-                </span>
               </button>
 
-              {/* OSS Quick Link */}
               <a
                 href="#open-source"
                 onClick={() => soundFX.playClick(700)}
-                className="px-5 py-3.5 rounded-full bg-white/[0.02] hover:bg-white/[0.06] text-gray-300 hover:text-white font-mono text-sm border border-white/[0.08] flex items-center gap-2 transition-all duration-200 cursor-pointer"
+                className="px-3 py-3 font-mono text-xs uppercase tracking-[0.1em] text-foreground-secondary hover:text-foreground inline-flex items-center gap-1.5 underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors"
               >
-                <Code2 className="w-4 h-4 text-[#38bdf8]" />
                 <span>Open Source</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
+          </div>
+        </div>
 
-              {/* Live Verified Quick Strip */}
-              <div className="w-full pt-6 border-t border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="flex flex-col">
-                  <span className="text-xs font-mono text-gray-500 uppercase tracking-widest flex items-center gap-1.5">
-                    <Award className="w-3.5 h-3.5 text-[#f59e0b]" /> Hackathon
-                  </span>
-                  <span className="text-sm font-semibold text-white mt-1">1st Place — CodeDay</span>
-                </div>
+        {/* Verified Highlights Ledger */}
+        <div className="mt-14 pt-6 border-t border-border grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-foreground-muted">
+              Hackathon
+            </span>
+            <span className="block text-sm font-medium text-foreground mt-1.5">
+              {PERSONAL_INFO.stats.hackathonWins}
+            </span>
+          </div>
 
-                <div className="flex flex-col">
-                  <span className="text-xs font-mono text-gray-500 uppercase tracking-widest flex items-center gap-1.5">
-                    <Code2 className="w-3.5 h-3.5 text-[#5eead4]" /> Open Source
-                  </span>
-                  <span className="text-sm font-semibold text-white mt-1">FOSSASIA & Apache</span>
-                </div>
+          <div>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-foreground-muted">
+              Open Source
+            </span>
+            <span className="block text-sm font-medium text-foreground mt-1.5">
+              FOSSASIA &amp; Apache
+            </span>
+          </div>
 
-                <div className="flex flex-col">
-                  <span className="text-xs font-mono text-gray-500 uppercase tracking-widest">
-                    Club Leadership
-                  </span>
-                  <span className="text-sm font-semibold text-white mt-1">VP @ DevForge NST</span>
-                </div>
+          <div>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-foreground-muted">
+              Leadership
+            </span>
+            <span className="block text-sm font-medium text-foreground mt-1.5">
+              VP, DevForge NST
+            </span>
+          </div>
 
-                <div className="flex flex-col">
-                  <span className="text-xs font-mono text-gray-500 uppercase tracking-widest">
-                    Location
-                  </span>
-                  <span className="text-sm font-semibold text-white mt-1">Bangalore, India 📍</span>
-                </div>
-              </div>
+          <div>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-foreground-muted">
+              Location
+            </span>
+            <span className="block text-sm font-medium text-foreground mt-1.5">
+              {PERSONAL_INFO.location}
+            </span>
+          </div>
+        </div>
       </div>
-    </section >
+    </section>
   );
-  }
+}

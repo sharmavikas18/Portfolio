@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GitPullRequest, GitMerge, Globe, ExternalLink } from "lucide-react";
+import { GitMerge, Globe, ExternalLink } from "lucide-react";
 import { soundFX } from "@/lib/sound";
 import { OSS_CONTRIBUTIONS } from "@/lib/data";
 
@@ -20,158 +20,146 @@ export default function OpenSourceSection() {
   );
 
   return (
-          <section id="open-source" className="py-20 relative bg-[#050507] text-white border-t border-white/[0.06] scroll-mt-20">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-              {/* Section Header */}
-              <div className="flex flex-col md:flex-row md:items-end justify-between mb-10">
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="w-8 h-[2px] bg-[#5eead4]" />
-                    <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#5eead4]">
-                      {"02 // Upstream Ecosystem"}
-                    </span>
-                  </div>
-                  <h2 className="text-3xl sm:text-5xl font-bold tracking-tight">
-                    Open Source <span className="text-accent-gradient">Constellation</span>
-                  </h2>
-                </div>
-                <p className="text-sm font-mono text-gray-400 mt-3 md:mt-0 max-w-md">
-                  Writing code that runs in projects used by millions. Active contributor across FOSSASIA, Apache, and developer education.
-                </p>
-              </div>
-
-                {/* Philosophy Card */}
-                <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-white/[0.04] via-white/[0.02] to-transparent border border-white/[0.08] mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                  <div className="flex items-start gap-4">
-                    <div className="p-3 rounded-2xl bg-[#5eead4]/10 border border-[#5eead4]/30 text-[#5eead4] shrink-0 mt-1">
-                      <GitPullRequest className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h3 className="text-base sm:text-lg font-bold text-white mb-1">
-                        Engineering Tempered by Upstream Scrutiny
-                      </h3>
-                      <p className="text-xs sm:text-sm text-gray-400 font-light leading-relaxed max-w-3xl">
-                        Open source is where software is tempered by real peer review, distributed collaboration, and relentless standards. Every PR merged into an upstream project is proof of engineering discipline.
-                      </p>
-                    </div>
-                  </div>
-
-                <div className="flex items-center gap-3 shrink-0 font-mono text-xs">
-                  <div className="flex flex-col items-center p-3 rounded-xl bg-white/[0.02] border border-white/[0.06]">
-                    <span className="text-lg font-bold text-white">4+</span>
-                    <span className="text-[10px] text-gray-500 uppercase">Major Orgs</span>
-                  </div>
-                  <div className="flex flex-col items-center p-3 rounded-xl bg-white/[0.02] border border-white/[0.06]">
-                    <span className="text-lg font-bold text-[#5eead4]">100%</span>
-                    <span className="text-[10px] text-gray-500 uppercase">Upstream PRs</span>
-                  </div>
-                </div>
-              </div>
-
-        {/* Filter Tabs */ }
-                  < div className = "flex items-center gap-2 mb-8 overflow-x-auto pb-2 custom-scrollbar" >
-                  {
-                    orgFilters.map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => {
-                          soundFX.playClick(700);
-                          setFilter(tab.id);
-                        }}
-                        className={`px-4 py-2 rounded-xl text-xs font-mono transition-all border cursor-pointer ${filter === tab.id
-                            ? "bg-[#5eead4] text-[#050507] border-[#5eead4] font-semibold shadow-[0_0_15px_rgba(94,234,212,0.3)]"
-                            : "bg-white/[0.03] text-gray-400 border-white/[0.08] hover:text-white hover:bg-white/[0.06]"
-                          }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))
-                  }
+    <section id="open-source" className="py-20 lg:py-28 bg-background text-foreground border-t border-border scroll-mt-16">
+      <div className="editorial-container">
+        {/* Section Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-12 border-b border-border items-end">
+          <div className="lg:col-span-7">
+            <span className="section-label block mb-3">03 / Upstream Directory</span>
+            <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.02]">
+              Open Source Contributions
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-sm sm:text-base text-foreground-secondary leading-relaxed">
+            Code running in production projects used worldwide. Active contributor across FOSSASIA, Apache Software Foundation, and developer education.
+          </p>
         </div>
 
-              {/* Contribution Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredContributions.map((contrib) => (
-                  <div
-                    key={contrib.id}
-                    className="glass-card rounded-2xl p-6 border border-white/[0.08] flex flex-col justify-between hover:border-[#5eead4]/40 transition-all duration-300 group"
+        {/* Philosophy & Verified Totals Strip */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 py-10 border-b border-border items-center">
+          <div className="lg:col-span-8">
+            <h3 className="font-display text-lg sm:text-xl font-semibold text-foreground mb-2">
+              Engineering Tempered by Upstream Scrutiny
+            </h3>
+            <p className="text-sm text-foreground-secondary leading-relaxed max-w-2xl">
+              Open source is where software is tested by real peer review, distributed collaboration, and maintainer standards. Every merged pull request reflects disciplined engineering in shared codebases.
+            </p>
+          </div>
+          <div className="lg:col-span-4 grid grid-cols-2 border border-border divide-x divide-border bg-surface rounded-[2px]">
+            <div className="p-4">
+              <span className="font-display text-2xl font-semibold text-foreground block">4+</span>
+              <span className="text-[11px] font-mono text-foreground-muted uppercase tracking-wider mt-1 block">
+                Major Orgs
+              </span>
+            </div>
+            <div className="p-4">
+              <span className="font-display text-2xl font-semibold text-foreground block">100%</span>
+              <span className="text-[11px] font-mono text-foreground-muted uppercase tracking-wider mt-1 block">
+                Upstream PRs
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Filter Controls */}
+        <div className="flex flex-wrap items-center gap-2 py-6 border-b border-border" role="group" aria-label="Filter contributions by organization">
+          {orgFilters.map((tab) => {
+            const isActive = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  soundFX.playClick(700);
+                  setFilter(tab.id);
+                }}
+                className={`px-4 py-2 text-xs font-mono border transition-colors rounded-[2px] ${
+                  isActive
+                    ? "bg-foreground text-background border-foreground font-semibold"
+                    : "bg-surface text-foreground-secondary border-border hover:border-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Repository Directory Rows */}
+        <div className="divide-y divide-border border-b border-border">
+          {filteredContributions.map((contrib) => (
+            <article
+              key={contrib.id}
+              className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start hover:bg-background-secondary/50 transition-colors px-2 -mx-2"
+            >
+              {/* Col 1-3: Org, Repo & Type */}
+              <div className="lg:col-span-3 space-y-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-foreground-muted">
+                    {contrib.organization}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 border border-border bg-surface text-foreground rounded-[2px]">
+                    <GitMerge className="w-3 h-3" />
+                    <span>{contrib.type}</span>
+                  </span>
+                </div>
+                <h4 className="font-display text-xl font-semibold text-foreground">
+                  {contrib.repository}
+                </h4>
+              </div>
+
+              {/* Col 4-8: Description & Upstream Impact */}
+              <div className="lg:col-span-5 space-y-3">
+                <p className="text-sm text-foreground-secondary leading-relaxed">
+                  {contrib.description}
+                </p>
+                <div className="text-xs font-mono text-foreground border-l-2 border-foreground pl-3 py-0.5">
+                  <span className="text-foreground-muted uppercase tracking-wider block text-[10px] mb-0.5">
+                    Upstream Impact
+                  </span>
+                  {contrib.impact}
+                </div>
+              </div>
+
+              {/* Col 9-10: Tags */}
+              <div className="lg:col-span-2 flex flex-wrap gap-1.5">
+                {contrib.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2 py-0.5 border border-border bg-background-secondary text-[11px] font-mono text-foreground-secondary rounded-[2px]"
                   >
-                    <div>
-                      {/* Top Meta Strip */}
-                      <div className="flex items-center justify-between mb-3.5">
-                        <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-[10px] font-mono text-[#5eead4] uppercase tracking-wider">
-                          {contrib.organization}
-                        </span>
-                        <span className="flex items-center gap-1 text-[11px] font-mono text-[#a855f7] bg-[#a855f7]/10 border border-[#a855f7]/20 px-2 py-0.5 rounded">
-                          <GitMerge className="w-3 h-3" />
-                          <span>{contrib.type}</span>
-                        </span>
-                      </div>
-
-                      {/* Repository Name */}
-                      <h4 className="text-xl font-bold text-white mb-2 group-hover:text-[#5eead4] transition-colors">
-                        {contrib.repository}
-                      </h4>
-
-                      {/* Description */}
-                      <p className="text-xs text-gray-300 leading-relaxed font-light mb-4">
-                        {contrib.description}
-                      </p>
-
-                      {/* Impact Highlight */}
-                      <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] mb-4">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-gray-400 block mb-0.5">
-                          Upstream Impact
-                        </span>
-                        <p className="text-xs font-mono text-gray-300">
-                          {contrib.impact}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div>
-                      {/* Tags */}
-                      <div className="flex flex-wrap gap-1.5 mb-4">
-                        {contrib.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2 py-0.5 rounded bg-white/[0.03] text-[10px] font-mono text-gray-400 border border-white/[0.06]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Links */}
-                      <div className="pt-3.5 border-t border-white/[0.06] flex items-center justify-between">
-                        <a
-                          href={contrib.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => soundFX.playClick(650)}
-                          className="text-xs font-mono text-gray-400 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Globe className="w-3.5 h-3.5" />
-                          <span>Repo</span>
-                        </a>
-
-                        <a
-                          href={contrib.prUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => soundFX.playClick(750)}
-                          className="text-xs font-mono text-[#5eead4] hover:underline flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>View PRs</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
+                    {tag}
+                  </span>
                 ))}
               </div>
-            </div>
-          </section>
-          );
+
+              {/* Col 11-12: Actions */}
+              <div className="lg:col-span-2 flex lg:flex-col items-start lg:items-end justify-start gap-3">
+                <a
+                  href={contrib.prUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => soundFX.playClick(750)}
+                  className="text-xs font-mono text-foreground font-medium inline-flex items-center gap-1.5 underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors"
+                >
+                  <span>View PRs</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={contrib.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => soundFX.playClick(650)}
+                  className="text-xs font-mono text-foreground-secondary hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Repository</span>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

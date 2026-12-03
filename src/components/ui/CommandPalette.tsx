@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Search, FolderGit2, Terminal, User, Code2, Users, Mail, ExternalLink, Sparkles, X } from "lucide-react";
+import { Search, FolderGit2, Terminal, User, Code2, Users, Mail, ExternalLink, Layers, X } from "lucide-react";
 import { soundFX } from "@/lib/sound";
+import { PERSONAL_INFO } from "@/lib/data";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -16,20 +17,15 @@ export default function CommandPalette({ isOpen, onClose, onOpenTerminal }: Comm
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-          if (isOpen) {
-            onClose();
-          }
-        }
-        if (e.key === "Escape" && isOpen) {
-          onClose();
-        }
-      };
-      window.addEventListener("keydown", handleKeyDown);
-      return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [isOpen, onClose]);
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   const commands = [
     {
@@ -46,7 +42,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenTerminal }: Comm
       id: "workbench",
       name: "Developer Workbench & Lab",
       category: "Navigation",
-      icon: Sparkles,
+      icon: Layers,
       action: () => {
         window.location.hash = "#workbench";
         onClose();
@@ -94,13 +90,15 @@ export default function CommandPalette({ isOpen, onClose, onOpenTerminal }: Comm
     },
     {
       id: "copy-email",
-      name: "Copy Email Address (vikassharma180507@gmail.com)",
+      name: `Copy Email Address (${PERSONAL_INFO.email})`,
       category: "Action",
       icon: Mail,
       action: () => {
         try {
-          navigator.clipboard.writeText("vikassharma180507@gmail.com");
-        } catch { }
+          navigator.clipboard.writeText(PERSONAL_INFO.email);
+        } catch {
+          // safe fallback
+        }
         soundFX.playSuccess();
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -112,18 +110,20 @@ export default function CommandPalette({ isOpen, onClose, onOpenTerminal }: Comm
       category: "External",
       icon: ExternalLink,
       action: () => {
-        window.open("https://github.com/sharmavikas18", "_blank");
+        window.open(PERSONAL_INFO.github, "_blank", "noopener,noreferrer");
         onClose();
       },
     },
   ];
 
-  const filteredCommands = commands.filter((cmd) =>
-    cmd.name.toLowerCase().includes(query.toLowerCase()) ||
-    cmd.category.toLowerCase().includes(query.toLowerCase())
+  const filteredCommands = commands.filter(
+    (cmd) =>
+      cmd.name.toLowerCase().includes(query.toLowerCase()) ||
+      cmd.category.toLowerCase().includes(query.toLowerCase())
   );
 
   const handleKeyDownInList = (e: React.KeyboardEvent) => {
+    if (filteredCommands.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setSelectedIndex((prev) => (prev + 1) % filteredCommands.length);
@@ -144,98 +144,112 @@ export default function CommandPalette({ isOpen, onClose, onOpenTerminal }: Comm
   if (!isOpen) return null;
 
   return (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 px-4 sm:px-6">
-          {/* Backdrop */}
-          <div
-            onClick={onClose}
-            className="fixed inset-0 bg-black/80 backdrop-blur-md cursor-pointer"
+    <div
+      className="fixed inset-0 z-[100] flex items-start justify-center pt-20 px-4 sm:px-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command Palette"
+    >
+      {/* Backdrop */}
+      <div
+        onClick={onClose}
+        className="fixed inset-0 bg-black/50"
+      />
+
+      {/* Modal Box */}
+      <div className="relative w-full max-w-xl bg-surface border border-border rounded-[2px] shadow-xl overflow-hidden z-10">
+        {/* Search Header */}
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border bg-background-secondary">
+          <Search className="w-4 h-4 text-foreground-secondary shrink-0" />
+          <label htmlFor="command-palette-search" className="sr-only">
+            Search sections, actions, and tools
+          </label>
+          <input
+            id="command-palette-search"
+            name="commandSearch"
+            type="text"
+            autoFocus
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
+            onKeyDown={handleKeyDownInList}
+            placeholder="Search sections, actions, tools (Esc to close)..."
+            className="w-full bg-transparent text-sm text-foreground placeholder-foreground-muted outline-none font-mono"
           />
-
-            {/* Modal Box */}
-            <div className="relative w-full max-w-xl bg-[#090b10] border border-white/[0.12] rounded-2xl shadow-2xl shadow-[#5eead4]/5 overflow-hidden z-10">
-              {/* Search Header */}
-              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.08] bg-white/[0.02]">
-                <Search className="w-5 h-5 text-gray-400" />
-                <input
-                  type="text"
-                  autoFocus
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setSelectedIndex(0);
-                  }}
-                  onKeyDown={handleKeyDownInList}
-                  placeholder="Search sections, actions, tools (or press Esc)..."
-                  className="w-full bg-transparent text-sm text-white placeholder-gray-500 outline-none font-mono"
-                />
-                {copied && (
-                  <span className="text-xs font-mono text-[#5eead4] bg-[#5eead4]/10 px-2 py-0.5 rounded animate-pulse">
-                    Copied!
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="p-1 rounded-lg hover:bg-white/[0.08] text-gray-400 hover:text-white transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-                          {/* Results List */}
-                          <div className="max-h-80 overflow-y-auto p-2 custom-scrollbar">
-                            {filteredCommands.length === 0 ? (
-                              <div className="p-6 text-center text-xs font-mono text-gray-500">
-                                No commands matching &ldquo;{query}&rdquo;
-                              </div>
-                            ) : (
-                              filteredCommands.map((cmd, idx) => {
-                                const Icon = cmd.icon;
-                                const isSelected = idx === selectedIndex;
-                                return (
-                                  <button
-                                    key={cmd.id}
-                                    type="button"
-                                    onClick={() => {
-                                      soundFX.playClick(750);
-                                      cmd.action();
-                                    }}
-                                    onMouseEnter={() => setSelectedIndex(idx)}
-                                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-mono transition-all cursor-pointer ${isSelected
-                                        ? "bg-[#5eead4]/10 text-white border border-[#5eead4]/30"
-                                        : "text-gray-300 hover:bg-white/[0.04] border border-transparent"
-                                      }`}
-                                  >
-                                    <div className="flex items-center gap-3">
-                                      <div className={`p-1.5 rounded-lg ${isSelected ? "text-[#5eead4] bg-[#5eead4]/20" : "text-gray-400 bg-white/[0.05]"}`}>
-                                        <Icon className="w-4 h-4" />
-                                      </div>
-                          <div>
-                            <span className="block font-medium">{cmd.name}</span>
-                            <span className="text-[10px] text-gray-500 uppercase tracking-wider">{cmd.category}</span>
-                          </div>
-                        </div>
-                        {isSelected && (
-                          <span className="text-[10px] font-mono text-[#5eead4] flex items-center gap-1">
-                            Press ↵
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-
-                {/* Footer Bar */}
-                <div className="px-4 py-2 border-t border-white/[0.06] bg-black/40 flex items-center justify-between text-[11px] font-mono text-gray-500">
-                  <div className="flex items-center gap-3">
-                    <span>↑↓ Navigate</span>
-                    <span>↵ Select</span>
-                    <span>Esc Close</span>
-                  </div>
-                <span className="text-[#5eead4]/70">Vikas Sharma Universe</span>
-              </div>
-            </div>
+          {copied && (
+            <span className="text-[11px] font-mono bg-foreground text-background px-2 py-0.5 rounded-[2px] shrink-0">
+              Copied
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close command palette"
+            className="p-1 text-foreground-secondary hover:text-foreground transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        );
+
+        {/* Results List */}
+        <div className="max-h-80 overflow-y-auto divide-y divide-border">
+          {filteredCommands.length === 0 ? (
+            <div className="p-6 text-center text-xs font-mono text-foreground-muted">
+              No commands matching &ldquo;{query}&rdquo;
+            </div>
+          ) : (
+            filteredCommands.map((cmd, idx) => {
+              const Icon = cmd.icon;
+              const isSelected = idx === selectedIndex;
+              return (
+                <button
+                  key={cmd.id}
+                  type="button"
+                  onClick={() => {
+                    soundFX.playClick(750);
+                    cmd.action();
+                  }}
+                  onMouseEnter={() => setSelectedIndex(idx)}
+                  className={`w-full flex items-center justify-between px-4 py-3 text-left text-xs font-mono transition-colors ${
+                    isSelected
+                      ? "bg-foreground text-background"
+                      : "bg-surface text-foreground hover:bg-background-secondary"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Icon className="w-4 h-4 shrink-0 opacity-80" />
+                    <div className="min-w-0">
+                      <span className="block font-medium truncate">{cmd.name}</span>
+                      <span
+                        className={`text-[10px] uppercase tracking-wider ${
+                          isSelected ? "opacity-75" : "text-foreground-muted"
+                        }`}
+                      >
+                        {cmd.category}
+                      </span>
+                    </div>
+                  </div>
+                  {isSelected && (
+                    <span className="text-[11px] font-mono shrink-0 ml-3">↵</span>
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Footer Bar */}
+        <div className="px-4 py-2.5 border-t border-border bg-background-secondary flex items-center justify-between text-[11px] font-mono text-foreground-secondary">
+          <div className="flex items-center gap-4">
+            <span>↑↓ Navigate</span>
+            <span>↵ Select</span>
+            <span>Esc Close</span>
+          </div>
+          <span>Index</span>
+        </div>
+      </div>
+    </div>
+  );
 }

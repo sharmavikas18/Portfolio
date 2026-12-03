@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navigation from "@/components/ui/Navigation";
 import CommandPalette from "@/components/ui/CommandPalette";
 import HeroScene from "@/components/sections/HeroScene";
@@ -14,11 +14,23 @@ import TimelineSection from "@/components/sections/TimelineSection";
 import TerminalContact from "@/components/sections/TerminalContact";
 import ContactSection from "@/components/sections/ContactSection";
 import { soundFX } from "@/lib/sound";
+import { PERSONAL_INFO } from "@/lib/data";
 import { ArrowUp } from "lucide-react";
 
 export default function Home() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isTerminalModalOpen, setIsTerminalModalOpen] = useState(false);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
 
   const scrollToTop = () => {
     soundFX.playClick(800);
@@ -26,8 +38,8 @@ export default function Home() {
   };
 
   return (
-    <main className="w-full min-h-screen bg-[#050507] text-[#e2e8f0] selection:bg-[#5eead4]/20 selection:text-[#5eead4] relative">
-      {/* Top Floating Navigation */}
+    <div className="w-full min-h-screen bg-background text-foreground relative">
+      {/* Top Navigation */}
       <Navigation
         onOpenTerminal={() => setIsTerminalModalOpen(true)}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
@@ -40,7 +52,7 @@ export default function Home() {
         onOpenTerminal={() => setIsTerminalModalOpen(true)}
       />
 
-      {/* Floating Modal Terminal */}
+      {/* Modal VikasOS Terminal */}
       {isTerminalModalOpen && (
         <TerminalContact
           isModal
@@ -48,78 +60,84 @@ export default function Home() {
         />
       )}
 
-      {/* 1. Hero Section */}
-      <HeroScene onOpenTerminal={() => setIsTerminalModalOpen(true)} />
+      <main>
+        {/* 1. Hero Spread */}
+        <HeroScene onOpenTerminal={() => setIsTerminalModalOpen(true)} />
 
-      {/* 2. Flagship Products Showcase */}
-      <Projects />
+        {/* 2. Featured Products */}
+        <Projects />
 
-      {/* 3. The Developer Workbench & Lab */}
-      <WorkbenchSection />
+        {/* 3. Developer Workbench */}
+        <WorkbenchSection />
 
-      {/* 4. Open Source Constellation */}
-      <OpenSourceSection />
+        {/* 4. Open Source Directory */}
+        <OpenSourceSection />
 
-      {/* 5. DevForge Student Leadership */}
-      <DevForgeSection />
+        {/* 5. DevForge Leadership */}
+        <DevForgeSection />
 
-      {/* 6. Technical Matrix & Skills */}
-      <SkillsSection />
+        {/* 6. Technical Index */}
+        <SkillsSection />
 
-      {/* 7. About Vikas: The Human Story */}
-      <About />
+        {/* 7. About */}
+        <About />
 
-      {/* 8. Trajectory & Milestones */}
-      <TimelineSection />
+        {/* 8. Trajectory & Milestones */}
+        <TimelineSection />
 
-      {/* 9. VikasOS Interactive Terminal */}
-      <TerminalContact />
+        {/* 9. VikasOS Interactive Terminal */}
+        <TerminalContact />
 
-      {/* 10. Contact & Final Dispatch */}
-      <ContactSection onOpenTerminal={() => setIsTerminalModalOpen(true)} />
+        {/* 10. Contact */}
+        <ContactSection onOpenTerminal={() => setIsTerminalModalOpen(true)} />
+      </main>
 
-      {/* Footer */}
-      <footer className="w-full py-10 border-t border-white/[0.08] bg-[#030406] relative z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col items-center sm:items-start">
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#5eead4] font-bold">
-              Vikas Sharma // 2026
+      {/* Editorial Footer */}
+      <footer className="w-full border-t border-border bg-background-secondary py-10">
+        <div className="editorial-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div>
+            <span className="font-mono text-xs uppercase tracking-[0.16em] text-foreground font-medium block">
+              {PERSONAL_INFO.name} — 2026
             </span>
-            <p className="text-xs text-gray-500 font-mono mt-0.5">
-              Engineered with Next.js, TypeScript, Tailwind CSS & Three.js.
+            <p className="text-xs text-foreground-secondary mt-1">
+              {PERSONAL_INFO.institution} · {PERSONAL_INFO.location}
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-mono text-gray-400">
+          <div className="flex flex-wrap items-center gap-6 text-xs font-mono text-foreground-secondary">
             <a
-              href="https://github.com/sharmavikas18"
+              href={PERSONAL_INFO.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-foreground transition-colors underline underline-offset-4 decoration-border hover:decoration-foreground"
             >
               GitHub
             </a>
-            <span>•</span>
             <a
-              href="https://www.linkedin.com/in/sharmavikas18/"
+              href={PERSONAL_INFO.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-foreground transition-colors underline underline-offset-4 decoration-border hover:decoration-foreground"
             >
               LinkedIn
             </a>
-            <span>•</span>
+            <a
+              href={`mailto:${PERSONAL_INFO.email}`}
+              className="hover:text-foreground transition-colors underline underline-offset-4 decoration-border hover:decoration-foreground"
+            >
+              Email
+            </a>
             <button
               type="button"
               onClick={scrollToTop}
-              className="flex items-center gap-1 hover:text-[#5eead4] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-foreground hover:opacity-70 transition-opacity"
             >
-              <span>Back to Top</span>
+              <span>Top</span>
               <ArrowUp className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

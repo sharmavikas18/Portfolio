@@ -32,6 +32,15 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
     }
   }, [history]);
 
+  useEffect(() => {
+    if (!isModal || !onClose) return;
+    const handleEsc = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [isModal, onClose]);
+
   const handleCommand = (rawCommand: string) => {
     const cmd = rawCommand.trim().toLowerCase();
     if (!cmd) return;
@@ -95,7 +104,7 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
 
       case "7thhour":
         newLines.push(
-          { sender: "system", text: "7th Hour // CodeDay Bangalore 1st Place Champion 🏆" },
+          { sender: "system", text: "7th Hour // CodeDay Bangalore 1st Place Champion" },
           { sender: "system", text: "Duration: 12-Hour Continuous Hackathon Sprint (Team of 4)" },
           { sender: "system", text: "Stack: React, Node.js, WebSockets, Tailwind CSS" },
           { sender: "system", text: "Live: https://7th-hour.vercel.app/", link: "https://7th-hour.vercel.app/" },
@@ -172,7 +181,7 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
 
       case "github":
         newLines.push({ sender: "system", text: "Opening GitHub in a new tab..." });
-        window.open(PERSONAL_INFO.github, "_blank");
+        window.open(PERSONAL_INFO.github, "_blank", "noopener,noreferrer");
         break;
 
       case "resume":
@@ -236,40 +245,30 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
     }
   };
 
-  const themeColors = {
-    teal: "text-[#5eead4] border-[#5eead4]/40 shadow-[0_0_25px_rgba(94,234,212,0.15)]",
-    amber: "text-[#f59e0b] border-[#f59e0b]/40 shadow-[0_0_25px_rgba(245,158,11,0.15)]",
-    cyan: "text-[#38bdf8] border-[#38bdf8]/40 shadow-[0_0_25px_rgba(56,189,248,0.15)]",
-    purple: "text-[#a855f7] border-[#a855f7]/40 shadow-[0_0_25px_rgba(168,85,247,0.15)]",
-  };
-
   const accentHex = {
     teal: "#5eead4",
     amber: "#f59e0b",
     cyan: "#38bdf8",
-    purple: "#a855f7",
+    purple: "#c084fc",
   }[accentColor];
 
   const quickCommands = ["help", "projects", "raasta", "7thhour", "oss", "skills", "theme", "clear"];
+  const inputId = isModal ? "vikasos-modal-input" : "vikasos-inline-input";
 
   const content = (
-    <div className="w-full">
-      {/* Header bar */}
-      <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-white/[0.04] border-b border-white/[0.08]">
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-red-500/80" />
-          <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-          <div className="w-3 h-3 rounded-full bg-green-500/80" />
-          <span className="text-xs font-mono text-gray-400 ml-2 hidden sm:inline">
-            vikas@universe:~ (VikasOS v2.4)
-          </span>
+    <div className="w-full bg-[#141414] text-[#F0EFEB] border border-border rounded-[2px] overflow-hidden">
+      {/* Minimal Terminal Header */}
+      <div className="flex items-center justify-between px-4 sm:px-5 py-3 bg-[#1C1C1C] border-b border-[#333333]">
+        <div className="flex items-center gap-2.5 text-xs font-mono text-[#B0B0AA]">
+          <TerminalIcon className="w-3.5 h-3.5 text-[#F0EFEB]" />
+          <span>vikas@universe:~ · VikasOS v2.4</span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => handleCommand("clear")}
-            className="text-[10px] font-mono text-gray-400 hover:text-white px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] flex items-center gap-1 cursor-pointer"
+            className="text-[11px] font-mono text-[#B0B0AA] hover:text-[#F0EFEB] px-2.5 py-1 border border-[#333333] bg-[#222222] inline-flex items-center gap-1.5 transition-colors rounded-[2px]"
           >
             <RefreshCw className="w-3 h-3" />
             <span>Clear</span>
@@ -278,7 +277,8 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.08] cursor-pointer"
+              aria-label="Close VikasOS terminal"
+              className="p-1 text-[#B0B0AA] hover:text-[#F0EFEB] border border-[#333333] bg-[#222222] rounded-[2px] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -286,22 +286,24 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
         </div>
       </div>
 
-      {/* Terminal Output Area */}
+      {/* Terminal Output Viewport */}
       <div
         ref={terminalBodyRef}
-        className={`p-4 sm:p-6 h-[320px] sm:h-[360px] overflow-y-auto font-mono text-xs sm:text-sm custom-scrollbar cursor-text ${matrixMode ? "text-green-400 bg-black/95" : "text-gray-300 bg-[#07090e]/95"
-          }`}
+        className={`p-4 sm:p-6 h-[320px] sm:h-[360px] overflow-y-auto font-mono text-xs sm:text-sm cursor-text ${
+          matrixMode ? "text-emerald-400 bg-[#0B0F0C]" : "text-[#D9D8D4] bg-[#141414]"
+        }`}
         onClick={() => inputRef.current?.focus()}
       >
         {history.map((line, i) => (
           <div
             key={i}
-            className={`mb-1.5 leading-relaxed ${line.sender === "user"
-              ? "font-semibold"
-              : matrixMode
-                ? "text-green-400"
-                : "text-gray-300"
-              }`}
+            className={`mb-1.5 leading-relaxed ${
+              line.sender === "user"
+                ? "font-semibold"
+                : matrixMode
+                  ? "text-emerald-400"
+                  : "text-[#D9D8D4]"
+            }`}
             style={{
               color: line.sender === "user" ? accentHex : undefined,
             }}
@@ -311,7 +313,7 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
                 href={line.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline hover:text-white transition-colors cursor-pointer"
+                className="underline hover:text-white transition-colors"
               >
                 {line.text}
               </a>
@@ -321,19 +323,24 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
           </div>
         ))}
 
-        {/* Input line */}
-        <div className="flex items-center gap-2 mt-4 pt-2 border-t border-white/[0.06]">
+        {/* Prompt Input Line */}
+        <div className="flex items-center gap-2 mt-4 pt-3 border-t border-[#2A2A2A]">
+          <label htmlFor={inputId} className="sr-only">
+            VikasOS terminal command input
+          </label>
           <span style={{ color: accentHex }} className="font-semibold shrink-0">
             vikas@universe:~$
           </span>
           <input
+            id={inputId}
+            name="terminalCommand"
             ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type command (e.g. help, projects, oss, clear)..."
-            className="w-full bg-transparent border-none outline-none text-white placeholder-gray-600 font-mono text-xs sm:text-sm caret-[#5eead4]"
+            placeholder="Type command (help, projects, oss, clear)..."
+            className="w-full bg-transparent border-none outline-none text-[#F0EFEB] placeholder-[#737373] font-mono text-xs sm:text-sm"
             autoFocus={!!isModal}
             spellCheck="false"
             autoComplete="off"
@@ -341,17 +348,17 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
         </div>
       </div>
 
-      {/* Quick Click Command Chips */}
-      <div className="px-4 py-2.5 bg-white/[0.02] border-t border-white/[0.06] flex items-center gap-2 overflow-x-auto custom-scrollbar">
-        <span className="text-[10px] font-mono text-gray-500 uppercase tracking-widest shrink-0">
-          Quick:
+      {/* Quick Command Strip */}
+      <div className="px-4 py-2.5 bg-[#1C1C1C] border-t border-[#333333] flex items-center gap-2 overflow-x-auto">
+        <span className="text-[11px] font-mono text-[#969690] uppercase tracking-wider shrink-0">
+          Commands:
         </span>
         {quickCommands.map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => handleCommand(c)}
-            className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-mono text-gray-400 hover:text-white border border-white/[0.06] shrink-0 transition-colors cursor-pointer"
+            className="px-2.5 py-1 bg-[#222222] hover:bg-[#333333] text-[11px] font-mono text-[#D9D8D4] hover:text-white border border-[#333333] shrink-0 transition-colors rounded-[2px]"
           >
             {c}
           </button>
@@ -362,8 +369,13 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
 
   if (isModal) {
     return (
-      <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div className={`w-full max-w-2xl rounded-2xl overflow-hidden border ${themeColors[accentColor]}`}>
+      <div
+        className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60"
+        role="dialog"
+        aria-modal="true"
+        aria-label="VikasOS Terminal"
+      >
+        <div className="w-full max-w-2xl shadow-2xl">
           {content}
         </div>
       </div>
@@ -371,23 +383,28 @@ export default function TerminalContact({ isModal, onClose }: TerminalProps) {
   }
 
   return (
-    <section id="terminal" className="py-20 relative bg-[#050507] text-white border-t border-white/[0.06] scroll-mt-20">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-[#5eead4]/30 text-[#5eead4] text-xs font-mono mb-3">
-            <TerminalIcon className="w-3.5 h-3.5" />
-            <span>{"Interactive Console // VikasOS"}</span>
+    <section id="terminal" className="py-20 lg:py-28 bg-background-secondary text-foreground border-t border-border scroll-mt-16">
+      <div className="editorial-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Intro Column */}
+          <div className="lg:col-span-4 space-y-4">
+            <span className="section-label block">08 / Interactive Console</span>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.08]">
+              VikasOS Shell
+            </h2>
+            <p className="text-sm text-foreground-secondary leading-relaxed">
+              Prefer keyboard-first exploration? Query projects, open-source history, skills, and contact coordinates through a working CLI shell.
+            </p>
+            <div className="pt-4 border-t border-border text-xs font-mono text-foreground-muted space-y-1">
+              <span className="block">Try: help · projects · raasta · 7thhour</span>
+              <span className="block">Modes: theme · matrix · clear</span>
+            </div>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Prefer Keyboard-First Exploration?
-          </h2>
-          <p className="text-sm font-mono text-gray-400 mt-2 max-w-lg mx-auto">
-            Interact with my portfolio through a fully working CLI shell.
-          </p>
-        </div>
 
-        <div className={`rounded-3xl overflow-hidden border ${themeColors[accentColor]}`}>
-          {content}
+          {/* Right Terminal Column */}
+          <div className="lg:col-span-8">
+            {content}
+          </div>
         </div>
       </div>
     </section>
